@@ -108,3 +108,17 @@ Pour valider le fonctionnement de **LunarSafe** en conditions de test, les mesur
 
 > **Accès à l'interface web** : l'accès à l'interface de supervision nécessite une clé d'accès locale.
 > NNSXS.QDLW3FHA7S3D7UHREVVES2EQJYII7WZRZKN4VSQ.WDIUN6XLV4QZI5IKFHE7YNIJ2SUQGQF33FYGGLYRSP2IGHWNLNKA
+>
+> ## Équipe et encadrement
+
+* **Membres du groupe** :
+  * Cherif BENNAI
+  * Mahdi BAZIZ
+  * Maram MEZLINI
+  * Maïssa MEZLILI
+  * Chadrack Honoré Loïc OKOGNA
+  * Massylla SYLLA
+  * Quentin CUCCHIARA
+  * Aurélio DIAZ
+* **Encadrement** :
+  * Prof. Pietro M. FERREIRA (USMB / CROMA)
