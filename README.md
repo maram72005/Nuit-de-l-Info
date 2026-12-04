@@ -70,7 +70,8 @@ Toutes ces mesures — température, pression, luminosité, gyroscope, ultrasons
 
 Voici notre prototype de test fonctionnel, assemblé pour valider l'acquisition, le traitement de l'IA (Edge-AI) et la communication en situation extrême :
 
-![Prototype](photo%20proto.jpg)   
+![Prototype](photo%20proto.jpg)  
+![STM32](stm32.png)
 
 ### Consommation et empreinte embarquée sur STM32
 
@@ -80,6 +81,8 @@ Afin de garantir l'autonomie de la base lunaire durant les nuits de 14 jours, no
 
 * **Impact sur l'autonomie** : compatible avec l'alimentation par panneaux solaires et le stockage sur batterie de la base
 
-![Coso](coso.webp)
+![Coso](coso.webp) 
+![Conso 2](conso2.png)
+
 
 
