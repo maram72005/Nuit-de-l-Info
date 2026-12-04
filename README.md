@@ -27,6 +27,8 @@ LoRa utilise la modulation **CSS** (*Chirp Spread Spectrum*) : le signal varie p
 
 Sur la Lune, l'absence d'atmosphère terrestre supprime l'atténuation liée à la météo ou à la vapeur d'eau, mais le relief (cratères, collines) et la ligne de visée jouent un rôle clé : placer une **gateway** en point haut ou sur une zone dégagée améliore la couverture des capteurs et des sorties extérieures, tout en gardant un matériel léger et sobre pour le système embarqué.
 
+![Aperçu du projet](Nuit-de-l-Info/lora.png.jpg)
+
 
 
  ## Capteurs, mesures, énergie et lien avec l'IA
