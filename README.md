@@ -62,6 +62,8 @@ Accuracy (à droite) : la précision dépasse rapidement les 99,8 % à 99,9 % au
 
 Choix à 28 époques : la ligne verte marque le compromis retenu pour arrêter l'entraînement avant de pousser inutilement le nombre d'époques.
 
-Toutes ces mesures — température, pression, luminosité, gyroscope, ultrasons, état des capteurs et contexte énergétique — alimentent ensuite l'**entraînement de l'IA**. Le modèle apprend ainsi à reconnaître les situations normales et à repérer ou anticiper les situations critiques (`PANIC` / `PAS PANIC`), même lorsqu'un capteur tombe en panne, afin de déclencher des alertes et d'aider à la décision avec une consommation minimale.
+Toutes ces mesures — température, pression, luminosité, gyroscope, ultrasons, état des capteurs et contexte énergétique — alimentent ensuite l'**entraînement de l'IA**. Le modèle apprend ainsi à reconnaître les situations normales et à repérer ou anticiper les situations critiques (`PANIC` / `PAS PANIC`), même lorsqu'un capteur tombe en panne, afin de déclencher des alertes et d'aider à la décision avec une consommation minimale. 
+
+![Capture d'écran](Capture%20d'%C3%A9cran%202026-12-04%20044109.png)
 
 
