@@ -70,6 +70,6 @@ Toutes ces mesures — température, pression, luminosité, gyroscope, ultrasons
 
 Voici notre prototype de test fonctionnel, assemblé pour valider l'acquisition, le traitement de l'IA (Edge-AI) et la communication en situation extrême :
 
-![Image générée](Gemini_Generated_Image_ukn29pukn29pukn2.png) 
+![Prototype](photo-proto.png)
 
 
