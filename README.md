@@ -78,6 +78,7 @@ Voici notre prototype de test fonctionnel, assemblé pour valider l'acquisition,
 Afin de garantir l'autonomie de la base lunaire durant les nuits de 14 jours, nous avons mesuré l'impact matériel et énergétique du système complet (capteurs + IA **Soy Luna** + module LoRa) :
 
 * **Empreinte mémoire du modèle IA** : `996 octets` en RAM *(à relever dans le Build Analyzer de STM32CubeIDE ou le rapport X-CUBE-AI)*
+ **Alimentation et consommation électrique** :courant moyen `[0.130] A`  pour la carte vide 
 
 * **Impact sur l'autonomie** : compatible avec l'alimentation par panneaux solaires et le stockage sur batterie de la base
 
