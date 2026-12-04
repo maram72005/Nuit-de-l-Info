@@ -101,7 +101,7 @@ Pour valider le fonctionnement de **LunarSafe** en conditions de test, les mesur
 * **Simulation d'une situation critique (`PANIC`)** : une variation brusque des paramètres ou un seuil critique déclenche une alerte visuelle sur le tableau de bord et la remontée d'information vers la station / relais.
 * **Test de capteur défaillant** : lorsqu'un capteur est simulé comme indisponible, l'indicateur d'état le signale et l'IA continue de produire un diagnostic à partir des données traitées et imputées.
 
-![Interface](interface.png)
+![Interface](interface.webp)
 
 
 
