@@ -1,0 +1,209 @@
+ST Edge AI Core v2.2.0-20266 2adc00962
+Created date          : 2025-12-05 11:16:13
+Parameters            : generate --target stm32n6 --name meteo -m C:/Users/User/Downloads/rain_prediction_model_with_norm.tflite --compression none --verbosity 1 --workspace C:/Users/User/AppData/Local/Temp/mxAI_workspace7553213129790007915579122352465000 --output C:/Users/User/.stm32cubemx/meteo_output
+
+Exec/report summary (generate)
+-----------------------------------------------------------------------------------------------------------
+model file         :   C:\Users\User\Downloads\rain_prediction_model_with_norm.tflite                      
+type               :   tflite                                                                              
+c_name             :   meteo                                                                               
+compression        :   none                                                                                
+options            :   allocate-inputs, allocate-outputs                                                   
+optimization       :   balanced                                                                            
+target/series      :   stm32n6                                                                             
+workspace dir      :   C:\Users\User\AppData\Local\Temp\mxAI_workspace7553213129790007915579122352465000   
+output dir         :   C:\Users\User\.stm32cubemx\meteo_output                                             
+model_fmt          :   float                                                                               
+model_name         :   rain_prediction_model_with_norm                                                     
+model_hash         :   0x4cf5817b0999a352a63c50ce4711f66a                                                  
+params #           :   359 items (1.40 KiB)                                                                
+-----------------------------------------------------------------------------------------------------------
+input 1/1          :   'serving_default_ke..tensor_310', f32(1x3), 12 Bytes, activations                   
+output 1/1         :   'nl_5', f32(1x1), 4 Bytes, activations                                              
+macc               :   398                                                                                 
+weights (ro)       :   1,424 B (1.39 KiB) (1 segment) / -12(-0.8%) vs float model                          
+activations (rw)   :   128 B (128 B) (1 segment) *                                                         
+ram (total)        :   128 B (128 B) = 128 + 0 + 0                                                         
+-----------------------------------------------------------------------------------------------------------
+(*) 'input'/'output' buffers are allocated in the activations buffer
+
+Model name - rain_prediction_model_with_norm
+------ ------------------------------------------------ ------------- ------------ ------ -------------------------------- --- -------------- --------------- ---------------------------- 
+m_id   layer (type,original)                            oshape        param/size     macc                     connected to   | c_size         c_macc          c_type                       
+------ ------------------------------------------------ ------------- ------------ ------ -------------------------------- --- -------------- --------------- ---------------------------- 
+0      serving_default_ke..tensor_310 (Input, )         [b:1,c:3]                                                            | +12(+100.0%)   +3(+100.0%)     Eltwise/sub_[0]              
+       Const_1 (Placeholder, )                          [b:1,c:3]     3/12                                                   | -12(-100.0%)                   
+       eltwise_0 (Eltwise, SUB)                         [b:1,c:3]                       3   serving_default_ke..tensor_310   |                -3(-100.0%)     
+                                                                                                                   Const_1   | 
+------ ------------------------------------------------ ------------- ------------ ------ -------------------------------- --- -------------- --------------- ---------------------------- 
+1      arith_constant3 (Placeholder, )                  [b:1,c:3]     3/12                                                   | -12(-100.0%)                   
+       eltwise_1 (Eltwise, MUL)                         [b:1,c:3]                       3                        eltwise_0   |                -3(-100.0%)     
+                                                                                                           arith_constant3   | 
+------ ------------------------------------------------ ------------- ------------ ------ -------------------------------- --- -------------- --------------- ---------------------------- 
+2      arith_constant2 (Placeholder, )                  [b:16,c:3]    48/192                                                 | +64(+33.3%)    +80(+100.0%)    Dense_/Nonlinearity_[1, 2]   
+       sequential_5_1_den..VariableOp (Placeholder, )   [b:16]        16/64                                                  | -64(-100.0%)                   
+       gemm_2 (Gemm, FULLY_CONNECTED)                   [b:1,c:16]                     64                        eltwise_1   |                -64(-100.0%)    
+                                                                                                           arith_constant2   | 
+                                                                                            sequential_5_1_den..VariableOp   | 
+       nl_2_nl (Nonlinearity, FULLY_CONNECTED)          [b:1,c:16]                     16                           gemm_2   |                -16(-100.0%)    
+------ ------------------------------------------------ ------------- ------------ ------ -------------------------------- --- -------------- --------------- ---------------------------- 
+3      arith_constant1 (Placeholder, )                  [b:16,c:16]   256/1,024                                              | +64(+6.2%)     +288(+100.0%)   Dense_/Nonlinearity_[3, 4]   
+       sequential_5_1_den..VariableOp (Placeholder, )   [b:16]        16/64                                                  | -64(-100.0%)                   
+       gemm_3 (Gemm, FULLY_CONNECTED)                   [b:1,c:16]                    272                          nl_2_nl   |                -272(-100.0%)   
+                                                                                                           arith_constant1   | 
+                                                                                            sequential_5_1_den..VariableOp   | 
+       nl_3_nl (Nonlinearity, FULLY_CONNECTED)          [b:1,c:16]                     16                           gemm_3   |                -16(-100.0%)    
+------ ------------------------------------------------ ------------- ------------ ------ -------------------------------- --- -------------- --------------- ---------------------------- 
+4      arith_constant (Placeholder, )                   [b:1,c:16]    16/64                                                  | +4(+6.2%)      +17(+100.0%)    Dense_[5]                    
+       sequential_5_1_den..VariableOp (Placeholder, )   [b:1]         1/4                                                    | -4(-100.0%)                    
+       gemm_4 (Gemm, FULLY_CONNECTED)                   [b:1,c:1]                      17                          nl_3_nl   |                -17(-100.0%)    
+                                                                                                            arith_constant   | 
+                                                                                            sequential_5_1_den..VariableOp   | 
+------ ------------------------------------------------ ------------- ------------ ------ -------------------------------- --- -------------- --------------- ---------------------------- 
+5      nl_5 (Nonlinearity, LOGISTIC)                    [b:1,c:1]                      10                           gemm_4   |                                Nonlinearity_[o][6]          
+------ ------------------------------------------------ ------------- ------------ ------ -------------------------------- --- -------------- --------------- ---------------------------- 
+model/c-model: macc=401/398 -3(-0.7%) weights=1,436/1,424 -12(-0.8%) activations=--/128 io=--/0
+
+
+
+Generated C-graph summary
+------------------------------------------------------------------------------------------------------------------------
+model name            : rain_prediction_model_with_norm
+c-name                : meteo
+c-node #              : 7
+c-array #             : 15
+activations size      : 128 (1 segment)
+weights size          : 1424 (1 segment)
+macc                  : 398
+inputs                : ['serving_default_keras_tensor_310_output']
+outputs               : ['nl_5_output']
+
+C-Arrays (15)
+------ ----------------------------------------- ----------- ------------------------- ------------- --------- 
+c_id   name (*_array)                            item/size   domain/mem-pool           c-type        comment   
+------ ----------------------------------------- ----------- ------------------------- ------------- --------- 
+0      Const_1                                   3/12        weights/weights           const float             
+1      eltwise_0_output                          3/12        activations/**default**   float                   
+2      gemm_2_bias                               16/64       weights/weights           const float             
+3      gemm_2_output                             16/64       activations/**default**   float                   
+4      gemm_2_weights                            48/192      weights/weights           const float             
+5      gemm_3_bias                               16/64       weights/weights           const float             
+6      gemm_3_output                             16/64       activations/**default**   float                   
+7      gemm_3_weights                            256/1024    weights/weights           const float             
+8      gemm_4_bias                               1/4         weights/weights           const float             
+9      gemm_4_output                             1/4         activations/**default**   float                   
+10     gemm_4_weights                            16/64       weights/weights           const float             
+11     nl_2_nl_output                            16/64       activations/**default**   float                   
+12     nl_3_nl_output                            16/64       activations/**default**   float                   
+13     nl_5_output                               1/4         activations/**default**   float         /output   
+14     serving_default_keras_tensor_310_output   3/12        activations/**default**   float         /input    
+------ ----------------------------------------- ----------- ------------------------- ------------- --------- 
+
+C-Layers (7)
+------ ---------------- ---- --------------- ------ ------ -------------------------------------------- ------------------ 
+c_id   name (*_layer)   id   layer_type      macc   rom    tensors                                      shape (array id)   
+------ ---------------- ---- --------------- ------ ------ -------------------------------------------- ------------------ 
+0      eltwise_0        0    Eltwise/sub     3      12     I: serving_default_keras_tensor_310_output   f32(1x3) (14)      
+                                                           W: Const_1                                   f32(3) (0)         
+                                                           O: eltwise_0_output                          f32(1x3) (1)       
+------ ---------------- ---- --------------- ------ ------ -------------------------------------------- ------------------ 
+1      gemm_2           2    Dense           64     256    I: eltwise_0_output                          f32(1x3) (1)       
+                                                           W: gemm_2_weights                            f32(16x3) (4)      
+                                                           W: gemm_2_bias                               f32(16) (2)        
+                                                           O: gemm_2_output                             f32(1x16) (3)      
+------ ---------------- ---- --------------- ------ ------ -------------------------------------------- ------------------ 
+2      nl_2_nl          2    Nonlinearity    16     0      I: gemm_2_output                             f32(1x16) (3)      
+                                                           O: nl_2_nl_output                            f32(1x16) (11)     
+------ ---------------- ---- --------------- ------ ------ -------------------------------------------- ------------------ 
+3      gemm_3           3    Dense           272    1088   I: nl_2_nl_output                            f32(1x16) (11)     
+                                                           W: gemm_3_weights                            f32(16x16) (7)     
+                                                           W: gemm_3_bias                               f32(16) (5)        
+                                                           O: gemm_3_output                             f32(1x16) (6)      
+------ ---------------- ---- --------------- ------ ------ -------------------------------------------- ------------------ 
+4      nl_3_nl          3    Nonlinearity    16     0      I: gemm_3_output                             f32(1x16) (6)      
+                                                           O: nl_3_nl_output                            f32(1x16) (12)     
+------ ---------------- ---- --------------- ------ ------ -------------------------------------------- ------------------ 
+5      gemm_4           4    Dense           17     68     I: nl_3_nl_output                            f32(1x16) (12)     
+                                                           W: gemm_4_weights                            f32(1x16) (10)     
+                                                           W: gemm_4_bias                               f32(1) (8)         
+                                                           O: gemm_4_output                             f32(1x1) (9)       
+------ ---------------- ---- --------------- ------ ------ -------------------------------------------- ------------------ 
+6      nl_5             5    Nonlinearity    10     0      I: gemm_4_output                             f32(1x1) (9)       
+                                                           O: nl_5_output                               f32(1x1) (13)      
+------ ---------------- ---- --------------- ------ ------ -------------------------------------------- ------------------ 
+
+
+
+Number of operations per c-layer
+------- ------ ------------------------- ----- -------------- 
+c_id    m_id   name (type)                 #op           type 
+------- ------ ------------------------- ----- -------------- 
+0       0      eltwise_0 (Eltwise/sub)       3     op_f32_f32 
+1       2      gemm_2 (Dense)               64   smul_f32_f32 
+2       2      nl_2_nl (Nonlinearity)       16     op_f32_f32 
+3       3      gemm_3 (Dense)              272   smul_f32_f32 
+4       3      nl_3_nl (Nonlinearity)       16     op_f32_f32 
+5       4      gemm_4 (Dense)               17   smul_f32_f32 
+6       5      nl_5 (Nonlinearity)          10     op_f32_f32 
+------- ------ ------------------------- ----- -------------- 
+total                                      398 
+
+Number of operation types
+---------------- ----- ----------- 
+operation type       #           % 
+---------------- ----- ----------- 
+op_f32_f32          45       11.3% 
+smul_f32_f32       353       88.7% 
+
+Complexity report (model)
+------ ---------------------------------- ------------------------- ------------------------- -------- 
+m_id   name                               c_macc                    c_rom                     c_id     
+------ ---------------------------------- ------------------------- ------------------------- -------- 
+0      serving_default_keras_tensor_310   |                  0.8%   |                  0.8%   [0]      
+2      arith_constant2                    |||||             20.1%   ||||              18.0%   [1, 2]   
+3      arith_constant1                    ||||||||||||||||  72.4%   ||||||||||||||||  76.4%   [3, 4]   
+4      arith_constant                     |                  4.3%   |                  4.8%   [5]      
+5      nl_5                               |                  2.5%   |                  0.0%   [6]      
+------ ---------------------------------- ------------------------- ------------------------- -------- 
+macc=398 weights=1,424 act=128 ram_io=0
+ 
+ Requested memory size by section - "stm32n6" target
+ ------------------------------- ------- -------- ------- ----- 
+ module                             text   rodata    data   bss 
+ ------------------------------- ------- -------- ------- ----- 
+ NetworkRuntime1020_CM55_GCC.a     8,848        0       0     0 
+ meteo.o                             572       56   1,996   156 
+ meteo_data.o                         48       16      88     0 
+ lib (toolchain)*                    318      328       0     0 
+ ------------------------------- ------- -------- ------- ----- 
+ RT total**                        9,786      400   2,084   156 
+ ------------------------------- ------- -------- ------- ----- 
+ weights                               0    1,424       0     0 
+ activations                           0        0       0   128 
+ io                                    0        0       0     0 
+ ------------------------------- ------- -------- ------- ----- 
+ TOTAL                             9,786    1,824   2,084   284 
+ ------------------------------- ------- -------- ------- ----- 
+ *  toolchain objects (libm/libgcc*)
+ ** RT AI runtime objects (kernels+infrastructure)
+  
+  Summary - "stm32n6" target
+  ---------------------------------------------------
+               FLASH (ro)      %*   RAM (rw)       % 
+  ---------------------------------------------------
+  RT total         12,270   89.6%      2,240   94.6% 
+  ---------------------------------------------------
+  TOTAL            13,694              2,368         
+  ---------------------------------------------------
+  *  rt/total
+
+
+Generated files (7)
+------------------------------------------------------------- 
+C:\Users\User\.stm32cubemx\meteo_output\meteo_data_params.h   
+C:\Users\User\.stm32cubemx\meteo_output\meteo_data_params.c   
+C:\Users\User\.stm32cubemx\meteo_output\meteo_data.h          
+C:\Users\User\.stm32cubemx\meteo_output\meteo_data.c          
+C:\Users\User\.stm32cubemx\meteo_output\meteo_config.h        
+C:\Users\User\.stm32cubemx\meteo_output\meteo.h               
+C:\Users\User\.stm32cubemx\meteo_output\meteo.c               

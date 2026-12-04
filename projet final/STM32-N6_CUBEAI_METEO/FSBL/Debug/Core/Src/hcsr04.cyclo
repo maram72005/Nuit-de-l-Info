@@ -1,0 +1,5 @@
+../../Drivers/STM32N6xx_HAL_Driver/Inc/stm32n6xx_ll_bus.h:1407:22:LL_AHB4_GRP1_EnableClock	1
+../Core/Src/hcsr04.c:22:13:dwt_init	2
+../Core/Src/hcsr04.c:31:13:delay_us	2
+../Core/Src/hcsr04.c:39:6:HCSR04_Init	1
+../Core/Src/hcsr04.c:63:9:HCSR04_ReadCm	7

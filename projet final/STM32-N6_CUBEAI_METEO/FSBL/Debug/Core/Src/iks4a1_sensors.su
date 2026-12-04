@@ -1,0 +1,13 @@
+../Core/Src/iks4a1_sensors.c:47:16:reg_read	40	static
+../Core/Src/iks4a1_sensors.c:53:16:reg_write	32	static
+../Core/Src/iks4a1_sensors.c:60:16:wait_bit_clear	24	static
+../Core/Src/iks4a1_sensors.c:73:16:wait_bits_set	24	static
+../Core/Src/iks4a1_sensors.c:86:9:LSM6DSV16X_Init	24	static
+../Core/Src/iks4a1_sensors.c:121:9:LSM6DSV16X_Read	40	static
+../Core/Src/iks4a1_sensors.c:156:9:LSM6DSO16IS_Init	24	static
+../Core/Src/iks4a1_sensors.c:171:9:LSM6DSO16IS_ReadAcc	32	static
+../Core/Src/iks4a1_sensors.c:193:9:LPS22DF_Init	24	static
+../Core/Src/iks4a1_sensors.c:217:9:LPS22DF_Read	32	static
+../Core/Src/iks4a1_sensors.c:238:16:sht40_crc8	32	static
+../Core/Src/iks4a1_sensors.c:253:9:SHT40_Init	32	static
+../Core/Src/iks4a1_sensors.c:263:9:SHT40_Read	40	static
