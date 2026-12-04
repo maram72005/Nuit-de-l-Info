@@ -6,7 +6,9 @@ Inspiré du thème de la **Nuit de l'Info 2018** (*« la survie en situation ext
 
 Sur la Lune, tout est extrême et peut basculer très vite : un **cycle jour/nuit de 14 jours terrestres** impose une gestion stricte de l'énergie et de la lumière (avec des panneaux solaires placés sur les zones les plus éclairées), tandis que l'environnement extérieur hostile (poussière lunaire, températures, sécurité des sorties extérieures pour la recherche) et les communications vers la Terre exigent une vigilance constante. À l'intérieur de la base, il faut préserver un environnement vivable (**température, pression, luminosité**) avec la consommation la plus faible possible.
 
-Une simple lecture des données sur l'interface ne suffit plus face à des changements brusques. Avec **LunarSafe**, nous embarquons une **IA légère directement sur un microcontrôleur STM32** pour surveiller les paramètres en temps réel, anticiper les situations critiques, envoyer des alertes vers la Terre et optimiser les décisions avec un minimum d'énergie.
+Une simple lecture des données sur l'interface ne suffit plus face à des changements brusques. Avec **LunarSafe**, nous embarquons une **IA légère directement sur un microcontrôleur STM32** pour surveiller les paramètres en temps réel, anticiper les situations critiques, envoyer des alertes vers la Terre et optimiser les décisions avec un minimum d'énergie. 
+
+![Capture d'écran](Capture%20d'%C3%A9cran%202026-12-03%20210042.png)
 
 
 ## Communication et choix de la technologie LoRa
@@ -45,7 +47,8 @@ Pour surveiller la base lunaire et tout ce qui se passe autour, le système croi
 
 Les capteurs remontent leurs valeurs en continu vers le système de contrôle : chaque mesure physique est lue, vérifiée et accompagnée de son état de disponibilité (par exemple si un capteur est actif ou en panne). Plutôt que d'analyser chaque capteur isolément, toutes ces données sont regroupées pour donner une vision globale de l'état de la base et de ses abords.
 
-![Lora](Capture d'écran 2026-12-03 205900) 
+![Capture d'écran](Capture%20d'%C3%A9cran%202026-12-03%20205900.png) 
+
 
 ### Vers l'entraînement de l'IA 
 
