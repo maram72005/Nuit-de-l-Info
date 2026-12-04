@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soy Luna – Tableau de bord TTN</title>
+<style>
+  :root{
+    --bg:#0f1218; --panel:#171b23; --panel2:#1e2430; --line:#2a3140;
+    --txt:#e6e9ef; --mut:#8b93a5; --acc:#4ea1ff; --ok:#2ecc71; --warn:#f5a623; --bad:#ff4d5e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:1200px;margin:0 auto;padding:20px 16px 40px}
+  header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;margin-bottom:16px}
+  h1{font-size:22px;margin:0}
+  h1 small{color:var(--mut);font-weight:400;font-size:14px;margin-left:8px}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:0 0 12px}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--panel2);font-size:12px;color:var(--mut)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--mut)}
+  .dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)} .dot.err{background:var(--bad)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .grid{display:grid;gap:14px}
+  .g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+  .big{font-size:30px;font-weight:650;font-variant-numeric:tabular-nums}
+  .unit{font-size:14px;color:var(--mut);margin-left:4px;font-weight:400}
+  .lbl{color:var(--mut);font-size:12px}
+  .alert{display:flex;align-items:center;gap:14px;border-radius:12px;padding:16px;border:1px solid var(--line);background:var(--panel)}
+  .alert .ico{font-size:30px;width:44px;text-align:center}
+  .alert.ok{border-color:#1f5f3c;background:#12251b}
+  .alert.bad{border-color:#7a2430;background:#2a1217;animation:pulse 1.2s infinite}
+  .alert.unk{opacity:.7}
+  @keyframes pulse{50%{box-shadow:0 0 0 4px rgba(255,77,94,.25)}}
+  .xyz{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+  .xyz div{background:var(--panel2);border-radius:8px;padding:8px;text-align:center;font-variant-numeric:tabular-nums}
+  .xyz b{display:block;font-size:18px}
+  form.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;align-items:end}
+  label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}
+  input,select,textarea{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 10px;font:inherit;min-width:0}
+  textarea{width:100%;min-height:90px;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+  button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer}
+  button.sec{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
+  button:disabled{opacity:.5;cursor:default}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .msg{margin-top:10px;font-size:13px;color:var(--mut)} .msg.err{color:var(--bad)}
+  .scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{color:var(--mut);font-weight:500;font-size:12px}
+  td.txt{white-space:normal;min-width:280px;font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#c9cfdb}
+  .tag{padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600}
+  .tag.ok{background:#173a26;color:var(--ok)} .tag.bad{background:#3d1820;color:var(--bad)}
+  .tag.m{background:#1c2c44;color:var(--acc)} .tag.v{background:#33281a;color:var(--warn)}
+  canvas{width:100%;height:150px;display:block}
+  .charts{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px}
+  .kv span:nth-child(odd){color:var(--mut)}
+  details summary{cursor:pointer;color:var(--mut)}
+  pre{background:var(--panel2);border-radius:8px;padding:10px;overflow:auto;max-height:360px;font-size:12px}
+  a{color:var(--acc)}
+  .sp{height:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>🌙 Soy Luna <small>station capteurs · LoRa-E5 → The Things Network</small></h1>
+  <div class="row">
+    <span class="pill"><span class="dot" id="dot"></span><span id="status">déconnecté</span></span>
+    <span class="pill" id="lastSeen">aucune trame</span>
+  </div>
+</header>
+
+<!-- ======================= CONFIGURATION ======================= -->
+<section class="panel">
+  <h2>Connexion TTN</h2>
+  <form class="cfg" id="cfg">
+    <label>Cluster
+      <select id="cluster">
+        <option value="https://eu1.cloud.thethings.network">eu1 (Europe)</option>
+        <option value="https://nam1.cloud.thethings.network">nam1</option>
+        <option value="https://au1.cloud.thethings.network">au1</option>
+      </select>
+    </label>
+    <label>Application ID <input id="app" value="nuitdinfo" required></label>
+    <label>Device ID <input id="dev" value="soyluna" required></label>
+    <label>Clé API (NNSXS…) <input id="key" type="password" placeholder="NNSXS.XXXX…" autocomplete="off"></label>
+    <label>Période <select id="last">
+      <option value="1h">1 heure</option><option value="6h">6 heures</option>
+      <option value="24h" selected>24 heures</option><option value="72h">3 jours</option>
+    </select></label>
+    <label>Rafraîchir toutes les <select id="every">
+      <option value="15">15 s</option><option value="30" selected>30 s</option><option value="60">60 s</option><option value="0">manuel</option>
+    </select></label>
+    <div class="row">
+      <button type="submit" id="go">Se connecter</button>
+      <button type="button" class="sec" id="stop">Arrêter</button>
+    </div>
+    <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="remember"> Mémoriser la clé dans ce navigateur</label>
+  </form>
+  <div class="msg" id="msg">La page lit l'historique via l'intégration <b>Storage</b> de TTN (voir l'aide en bas de page).</div>
+  <details style="margin-top:10px">
+    <summary>Pas de connexion ? Coller un événement JSON de la console TTN (Live data)</summary>
+    <div class="sp"></div>
+    <textarea id="paste" placeholder='Collez ici un ou plusieurs événements "as.up.data.forward" (JSON) ou le fichier exporté depuis Live data'></textarea>
+    <div class="row" style="margin-top:8px">
+      <button type="button" class="sec" id="loadPaste">Afficher ces données</button>
+      <button type="button" class="sec" id="loadDemo">Charger l'exemple</button>
+      <label class="sec" style="flex-direction:row;align-items:center;gap:8px;cursor:pointer">📂 Fichier JSON <input type="file" id="file" accept=".json,.txt" style="max-width:200px"></label>
+    </div>
+  </details>
+</section>
+
+<div class="sp"></div>
+
+<!-- ======================= ALERTES ======================= -->
+<section class="grid g2">
+  <div class="alert unk" id="alFeu"><div class="ico">🔥</div><div><div class="lbl">Détecteur d'incendie (D11)</div><div class="big" id="feu">—</div></div></div>
+  <div class="alert unk" id="alIA"><div class="ico">🧠</div><div><div class="lbl">IA Soy Luna (MLP 18→32→16→1)</div><div class="big" id="ia">—</div></div></div>
+</section>
+
+<div class="sp"></div>
+
+<!-- ======================= METEO ======================= -->
+<section class="panel">
+  <h2>Météo & distance <span id="tMeteo" class="lbl" style="text-transform:none;letter-spacing:0"></span></h2>
+  <div class="grid g4">
+    <div><div class="lbl">🌡 Température (SHT40)</div><div class="big"><span id="temp">—</span><span class="unit">°C</span></div></div>
+    <div><div class="lbl">💧 Humidité (SHT40)</div><div class="big"><span id="hum">—</span><span class="unit">%</span></div></div>
+    <div><div class="lbl">🧭 Pression (LPS22DF)</div><div class="big"><span id="press">—</span><span class="unit">hPa</span></div></div>
+    <div><div class="lbl">📏 Distance (HC-SR04)</div><div class="big"><span id="dist">—</span><span class="unit">cm</span></div></div>
+  </div>
+</section>
+
+<div class="sp"></div>
+
+<!-- ======================= MOUVEMENT ======================= -->
+<section class="panel">
+  <h2>Mouvement <span id="tMvt" class="lbl" style="text-transform:none;letter-spacing:0"></span></h2>
+  <div class="grid g4">
+    <div><div class="lbl">Accéléromètre 1 – LSM6DSV16X (mg)</div><div class="xyz" id="acc1"></div></div>
+    <div><div class="lbl">Gyroscope – LSM6DSV16X (°/s)</div><div class="xyz" id="gyro"></div></div>
+    <div><div class="lbl">Accéléromètre 2 – LSM6DSO16IS (mg)</div><div class="xyz" id="acc2"></div></div>
+  </div>
+</section>
+
+<div class="sp"></div>
+
+<!-- ======================= COURBES ======================= -->
+<section class="charts">
+  <div class="panel"><h2>Température (°C)</h2><canvas id="cTemp"></canvas></div>
+  <div class="panel"><h2>Distance (cm)</h2><canvas id="cDist"></canvas></div>
+  <div class="panel"><h2>Pression (hPa)</h2><canvas id="cPress"></canvas></div>
+  <div class="panel"><h2>Signal radio – meilleur RSSI (dBm)</h2><canvas id="cRssi"></canvas></div>
+</section>
+
+<div class="sp"></div>
+
+<!-- ======================= RADIO ======================= -->
+<section class="grid g2">
+  <div class="panel">
+    <h2>Dernière trame LoRaWAN</h2>
+    <div class="kv" id="radio"><span>—</span><span></span></div>
+  </div>
+  <div class="panel">
+    <h2>Passerelles qui ont reçu la trame</h2>
+    <div class="scroll"><table><thead><tr><th>Passerelle</th><th>RSSI</th><th>SNR</th><th>Position</th></tr></thead><tbody id="gws"></tbody></table></div>
+  </div>
+</section>
+
+<div class="sp"></div>
+
+<!-- ======================= HISTORIQUE ======================= -->
+<section class="panel">
+  <h2>Historique des trames (<span id="nb">0</span>)</h2>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Heure</th><th>f_cnt</th><th>Type</th><th>Feu</th><th>IA</th><th>RSSI</th><th>SNR</th><th>SF</th><th>Message reçu</th></tr></thead>
+      <tbody id="hist"></tbody>
+    </table>
+  </div>
+  <details style="margin-top:12px"><summary>JSON brut de la dernière trame</summary><pre id="raw"></pre></details>
+</section>
+
+<div class="sp"></div>
+
+<section class="panel">
+  <h2>Aide – activer l'accès</h2>
+  <ol style="margin:0;padding-left:18px;color:#c9cfdb">
+    <li>Console TTN → <b>Applications → nuitdinfo → Integrations → Storage Integration</b> → <b>Activate</b>. TTN garde alors les trames (quelques jours) et cette page peut les lire.</li>
+    <li><b>Applications → nuitdinfo → API keys → Add API key</b> → droits <b>« Read application traffic (uplink and downlink) »</b> seulement → copiez la clé <code>NNSXS…</code> (elle n'est affichée qu'une fois).</li>
+    <li>Collez la clé ci-dessus et cliquez <b>Se connecter</b>. Seules les trames reçues <b>après</b> l'activation du Storage apparaissent.</li>
+    <li>Si le navigateur affiche une erreur réseau/CORS : utilisez <b>Live data → Export as JSON</b> dans la console TTN et chargez le fichier avec le bouton « Fichier JSON ».</li>
+  </ol>
+  <p class="lbl" style="margin-bottom:0">Ne mettez jamais la clé dans le fichier HTML. Utilisez une clé en lecture seule ; vous pouvez la supprimer à tout moment dans la console TTN.</p>
+</section>
+
+</div>
+
+<script>
+"use strict";
+/* ------------------------------------------------------------------ */
+/* Etat                                                               */
+/* ------------------------------------------------------------------ */
+const $ = id => document.getElementById(id);
+let frames = [];          // trames normalisées, triées par date croissante
+let timer = null;
+
+/* ------------------------------------------------------------------ */
+/* Décodage du texte envoyé par la carte                              */
+/*  "Meteo: Temp=19.9C Hum=49.5% Press=1006.8hPa Dist=150.2cm Feu=NON IA=OK"
+ *  "Mouvement: Acc=184,-138,975mg Gyro=-0.3,0.2,0.1dps Acc2=-147,-188,966mg Feu=NON IA=PANIC" */
+/* ------------------------------------------------------------------ */
+function b64ToText(b64){
+  try{ const s = atob(b64); const u = new Uint8Array([...s].map(c=>c.charCodeAt(0)));
+       return new TextDecoder().decode(u); }catch(e){ return ""; }
+}
+const num = (re, s) => { const m = s.match(re); return m ? parseFloat(m[1]) : null; };
+const vec3 = (re, s) => { const m = s.match(re); return m ? m[1].split(",").map(Number) : null; };
+
+function parseText(t){
+  const o = { text: t, kind: /^Meteo/i.test(t) ? "meteo" : /^Mouvement/i.test(t) ? "mvt" : "autre" };
+  o.temp  = num(/Temp=(-?[\d.]+)C/, t);
+  o.hum   = num(/Hum=(-?[\d.]+)%/, t);
+  o.press = num(/Press=(-?[\d.]+)hPa/, t);
+  o.dist  = num(/Dist=(-?[\d.]+)cm/, t);
+  o.acc1  = vec3(/\bAcc=(-?[\d.]+,-?[\d.]+,-?[\d.]+)mg/, t);
+  o.gyro  = vec3(/Gyro=(-?[\d.]+,-?[\d.]+,-?[\d.]+)dps/, t);
+  o.acc2  = vec3(/Acc2=(-?[\d.]+,-?[\d.]+,-?[\d.]+)mg/, t);
+  const f = t.match(/Feu=(OUI|NON)/i);  o.feu = f ? f[1].toUpperCase() === "OUI" : null;
+  const a = t.match(/IA=(PANIC|OK)/i);  o.panic = a ? a[1].toUpperCase() === "PANIC" : null;
+  return o;
+}
+
+/* Normalise un événement TTN (Live data, MQTT, webhook ou Storage) */
+function normalize(ev){
+  let up = ev;
+  if (up.result) up = up.result;                              // Storage API / flux d'événements
+  if (up.data && up.data.uplink_message) up = up.data;        // événement "as.up.data.forward"
+  const um = up.uplink_message; if (!um) return null;
+  let text = "";
+  if (um.frm_payload) text = b64ToText(um.frm_payload);
+  if (!text && um.decoded_payload) text = um.decoded_payload.raw_text || um.decoded_payload.message || "";
+  const p = parseText(text || "");
+  const dp = um.decoded_payload || {};                         // complète avec le décodeur TTN s'il existe
+  if (p.feu === null && typeof dp.feu === "boolean") p.feu = dp.feu;
+  if (p.panic === null && typeof dp.panic === "boolean") p.panic = dp.panic;
+  const gws = (um.rx_metadata || []).map(g => ({
+    id: (g.gateway_ids && g.gateway_ids.gateway_id) || "?",
+    rssi: g.rssi ?? g.channel_rssi, snr: g.snr,
+    lat: g.location && g.location.latitude, lon: g.location && g.location.longitude
+  }));
+  const lora = (um.settings && um.settings.data_rate && um.settings.data_rate.lora) || {};
+  return {
+    t: new Date(up.received_at || um.received_at || Date.now()),
+    fcnt: um.f_cnt ?? 0, fport: um.f_port, devaddr: up.end_device_ids && up.end_device_ids.dev_addr,
+    deveui: up.end_device_ids && up.end_device_ids.dev_eui,
+    sf: lora.spreading_factor, bw: lora.bandwidth, cr: lora.coding_rate,
+    freq: um.settings && um.settings.frequency, airtime: um.consumed_airtime,
+    per: um.packet_error_rate, gws, rssi: gws.length ? Math.max(...gws.map(g => g.rssi)) : null,
+    snr: gws.length ? Math.max(...gws.map(g => g.snr)) : null,
+    ...p, raw: ev
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Lecture de l'API Storage de TTN                                     */
+/* ------------------------------------------------------------------ */
+function parseMany(txt){
+  txt = txt.trim(); if (!txt) return [];
+  try { const j = JSON.parse(txt); return Array.isArray(j) ? j : (j.result && Array.isArray(j.result) ? j.result : [j]); }
+  catch(e){ /* JSON par lignes (NDJSON) ou objets collés */ }
+  const out = []; let depth = 0, start = -1, inStr = false, esc = false;
+  for (let i = 0; i < txt.length; i++){
+    const c = txt[i];
+    if (inStr){ if (esc) esc = false; else if (c === "\\") esc = true; else if (c === '"') inStr = false; continue; }
+    if (c === '"') inStr = true;
+    else if (c === "{"){ if (depth++ === 0) start = i; }
+    else if (c === "}"){ if (--depth === 0 && start >= 0){ try{ out.push(JSON.parse(txt.slice(start, i + 1))); }catch(e){} start = -1; } }
+  }
+  return out;
+}
+
+async function fetchStorage(){
+  const cl = $("cluster").value, app = $("app").value.trim(), dev = $("dev").value.trim(), key = $("key").value.trim();
+  if (!key){ return; }
+  const url = `${cl}/api/v3/as/applications/${encodeURIComponent(app)}/devices/${encodeURIComponent(dev)}` +
+              `/packages/storage/uplink_message?last=${$("last").value}&limit=200&order=-received_at`;
+  try{
+    const r = await fetch(url, { headers: { Authorization: "Bearer " + key } });
+    if (!r.ok){
+      const hint = r.status === 401 ? "clé invalide" :
+                   r.status === 403 ? "la clé n'a pas le droit « Read application traffic »" :
+                   r.status === 404 ? "application/device introuvable ou Storage Integration non activée" : "";
+      throw new Error(`HTTP ${r.status} ${hint}`);
+    }
+    const evs = parseMany(await r.text());
+    addFrames(evs, false);
+    storageMsg = `Historique (Storage) : ${evs.length} trame(s) sur ${$("last").options[$("last").selectedIndex].text}, lu à ${new Date().toLocaleTimeString()}.`;
+  }catch(e){
+    storageMsg = `Historique (Storage) indisponible : ${e.message}.`;
+  }
+  showMsgs();
+}
+
+/* ------------------------------------------------------------------ */
+/* Flux TEMPS REEL : API d'événements TTN (pas besoin de Storage)     */
+/* ------------------------------------------------------------------ */
+let streamCtl = null, storageMsg = "", liveMsg = "", liveErr = false;
+function showMsgs(){ setMsg([liveMsg, storageMsg].filter(Boolean).join("  ·  "), liveErr); }
+
+async function streamEvents(){
+  const cl = $("cluster").value, app = $("app").value.trim(), dev = $("dev").value.trim(), key = $("key").value.trim();
+  if (!key){ liveErr = true; liveMsg = "Entrez la clé API TTN."; showMsgs(); return; }
+  if (streamCtl) streamCtl.abort();
+  const ctl = new AbortController(); streamCtl = ctl;
+  const body = {
+    identifiers: [{ device_ids: { device_id: dev, application_ids: { application_id: app } } }],
+    names: ["as.up.data.forward"],
+    tail: 30                                      // renvoie aussi les 30 derniers événements gardés par TTN
+  };
+  setStatus("connexion…");
+  try{
+    const r = await fetch(`${cl}/api/v3/events`, {
+      method: "POST", signal: ctl.signal,
+      headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    if (!r.ok){
+      const hint = r.status === 401 ? "clé invalide" :
+                   r.status === 403 ? "la clé n'a pas le droit « Read application traffic »" :
+                   r.status === 404 ? "application ou device introuvable (vérifiez les ID)" : "";
+      throw new Error(`HTTP ${r.status} ${hint}`);
+    }
+    setStatus("connecté (temps réel)", "on");
+    liveErr = false; liveMsg = "Temps réel actif : chaque trame reçue par TTN s'affiche immédiatement."; showMsgs();
+    const rd = r.body.getReader(), dec = new TextDecoder();
+    let buf = "";
+    for (;;){
+      const { value, done } = await rd.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      // extrait les objets JSON complets du tampon
+      let depth = 0, start = -1, inStr = false, esc = false, cut = 0;
+      for (let i = 0; i < buf.length; i++){
+        const c = buf[i];
+        if (inStr){ if (esc) esc = false; else if (c === "\\") esc = true; else if (c === '"') inStr = false; continue; }
+        if (c === '"') inStr = true;
+        else if (c === "{"){ if (depth++ === 0) start = i; }
+        else if (c === "}" && --depth === 0 && start >= 0){
+          try{
+            const ev = JSON.parse(buf.slice(start, i + 1));
+            const e = ev.result || ev;
+            if (e.error){ throw new Error(e.error.message || "erreur du flux"); }
+            if (e.name === "as.up.data.forward" || (e.data && e.data.uplink_message)) addFrames([ev], false);
+          }catch(err){ if (err.message && !/JSON/.test(err.message)) throw err; }
+          start = -1; cut = i + 1;
+        }
+      }
+      buf = buf.slice(cut);
+    }
+    throw new Error("flux fermé par le serveur");
+  }catch(e){
+    if (ctl.signal.aborted) return;
+    setStatus("erreur", "err");
+    liveErr = true;
+    liveMsg = `Temps réel : ${e.message}` + (e.message.startsWith("HTTP") ? "" : " — reconnexion dans 5 s");
+    showMsgs();
+    if (!e.message.startsWith("HTTP")) setTimeout(() => { if (streamCtl === ctl) streamEvents(); }, 5000);
+  }
+}
+
+function addFrames(evs, replace){
+  const list = evs.map(normalize).filter(Boolean);
+  if (replace) frames = [];
+  const seen = new Set(frames.map(f => f.t.getTime() + ":" + f.fcnt));
+  for (const f of list){ const k = f.t.getTime() + ":" + f.fcnt; if (!seen.has(k)){ seen.add(k); frames.push(f); } }
+  frames.sort((a, b) => a.t - b.t);
+  render();
+}
+
+/* ------------------------------------------------------------------ */
+/* Affichage                                                          */
+/* ------------------------------------------------------------------ */
+const fmt = (v, d = 1) => (v === null || v === undefined || isNaN(v)) ? "—" : Number(v).toFixed(d);
+const last = pred => { for (let i = frames.length - 1; i >= 0; i--) if (pred(frames[i])) return frames[i]; return null; };
+const ago = t => { const s = Math.round((Date.now() - t) / 1000);
+  return s < 60 ? `il y a ${s} s` : s < 3600 ? `il y a ${Math.round(s/60)} min` : `il y a ${Math.round(s/3600)} h`; };
+function xyz(el, v, d){ $(el).innerHTML = ["X","Y","Z"].map((n,i) => `<div><span class="lbl">${n}</span><b>${v ? fmt(v[i], d) : "—"}</b></div>`).join(""); }
+
+function setAlert(box, val, okTxt, badTxt){
+  const el = $(box);
+  el.className = "alert " + (val === null ? "unk" : val ? "bad" : "ok");
+  return val === null ? "—" : val ? badTxt : okTxt;
+}
+
+function render(){
+  $("nb").textContent = frames.length;
+  const L = frames[frames.length - 1];
+  if (!L){ return; }
+  $("lastSeen").textContent = "dernière trame " + ago(L.t);
+
+  const lf = last(f => f.feu !== null), li = last(f => f.panic !== null);
+  $("feu").textContent = setAlert("alFeu", lf ? lf.feu : null, "Aucune flamme", "FLAMME DÉTECTÉE !");
+  $("ia").textContent  = setAlert("alIA",  li ? li.panic : null, "PAS PANIC", "PANIC");
+
+  const m = last(f => f.kind === "meteo");
+  $("temp").textContent = fmt(m && m.temp); $("hum").textContent = fmt(m && m.hum);
+  $("press").textContent = fmt(m && m.press); $("dist").textContent = fmt(m && m.dist);
+  $("tMeteo").textContent = m ? "· " + m.t.toLocaleString() : "· pas encore reçu";
+
+  const v = last(f => f.kind === "mvt");
+  xyz("acc1", v && v.acc1, 0); xyz("gyro", v && v.gyro, 1); xyz("acc2", v && v.acc2, 0);
+  $("tMvt").textContent = v ? "· " + v.t.toLocaleString() : "· pas encore reçu";
+
+  const kv = [
+    ["Reçue le", L.t.toLocaleString()], ["Device", `${$("dev").value} · DevEUI ${L.deveui || "—"}`],
+    ["DevAddr", L.devaddr || "—"], ["Compteur f_cnt / port", `${L.fcnt} / ${L.fport ?? "—"}`],
+    ["Débit", L.sf ? `SF${L.sf} · ${L.bw/1000} kHz · CR ${L.cr}` : "—"],
+    ["Fréquence", L.freq ? (L.freq/1e6).toFixed(1) + " MHz" : "—"],
+    ["Temps d'antenne", L.airtime || "—"],
+    ["Taux de perte", L.per != null ? (L.per*100).toFixed(1) + " %" : "—"],
+    ["Meilleur RSSI / SNR", `${fmt(L.rssi)} dBm / ${fmt(L.snr)} dB`],
+    ["Passerelles", L.gws.length]
+  ];
+  $("radio").innerHTML = kv.map(([k, val]) => `<span>${k}</span><span>${esc(String(val))}</span>`).join("");
+  $("gws").innerHTML = L.gws.map(g => `<tr><td>${esc(g.id)}</td><td>${fmt(g.rssi)} dBm</td><td>${fmt(g.snr)} dB</td>
+    <td>${g.lat ? `<a href="https://www.openstreetmap.org/?mlat=${g.lat}&mlon=${g.lon}#map=16/${g.lat}/${g.lon}" target="_blank" rel="noopener">${g.lat.toFixed(4)}, ${g.lon.toFixed(4)}</a>` : "—"}</td></tr>`).join("");
+
+  $("hist").innerHTML = frames.slice().reverse().map(f => `<tr>
+    <td>${f.t.toLocaleTimeString()}<br><span class="lbl">${f.t.toLocaleDateString()}</span></td><td>${f.fcnt}</td>
+    <td><span class="tag ${f.kind === "meteo" ? "m" : "v"}">${f.kind === "meteo" ? "Météo" : f.kind === "mvt" ? "Mouvement" : "?"}</span></td>
+    <td>${f.feu === null ? "—" : `<span class="tag ${f.feu ? "bad" : "ok"}">${f.feu ? "OUI" : "NON"}</span>`}</td>
+    <td>${f.panic === null ? "—" : `<span class="tag ${f.panic ? "bad" : "ok"}">${f.panic ? "PANIC" : "OK"}</span>`}</td>
+    <td>${fmt(f.rssi)}</td><td>${fmt(f.snr)}</td><td>${f.sf ? "SF" + f.sf : "—"}</td><td class="txt">${esc(f.text || "")}</td></tr>`).join("");
+
+  $("raw").textContent = JSON.stringify(L.raw, null, 2);
+
+  const met = frames.filter(f => f.kind === "meteo");
+  chart("cTemp",  met.filter(f => f.temp  !== null).map(f => [f.t, f.temp]),  "#ff8a5c");
+  chart("cDist",  met.filter(f => f.dist  !== null).map(f => [f.t, f.dist]),  "#4ea1ff");
+  chart("cPress", met.filter(f => f.press !== null).map(f => [f.t, f.press]), "#b38bff");
+  chart("cRssi",  frames.filter(f => f.rssi !== null).map(f => [f.t, f.rssi]), "#2ecc71");
+}
+
+function esc(s){ return s.replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[c]); }
+
+/* Petit graphique ligne en canvas (sans bibliothèque) */
+function chart(id, pts, color){
+  const cv = $(id), dpr = window.devicePixelRatio || 1;
+  const W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext("2d"); g.scale(dpr, dpr); g.clearRect(0, 0, W, H);
+  g.font = "11px system-ui"; g.fillStyle = "#8b93a5";
+  if (pts.length < 1){ g.fillText("pas encore de données", 10, H/2); return; }
+  const pl = 44, pr = 10, pt = 10, pb = 20;
+  const xs = pts.map(p => +p[0]), ys = pts.map(p => p[1]);
+  let x0 = Math.min(...xs), x1 = Math.max(...xs); if (x1 === x0){ x0 -= 6e4; x1 += 6e4; }
+  let y0 = Math.min(...ys), y1 = Math.max(...ys); const pad = (y1 - y0) * 0.15 || 1; y0 -= pad; y1 += pad;
+  const X = x => pl + (x - x0) / (x1 - x0) * (W - pl - pr), Y = y => pt + (1 - (y - y0) / (y1 - y0)) * (H - pt - pb);
+  g.strokeStyle = "#2a3140"; g.lineWidth = 1;
+  for (let i = 0; i <= 3; i++){
+    const yv = y0 + (y1 - y0) * i / 3, yy = Y(yv);
+    g.beginPath(); g.moveTo(pl, yy); g.lineTo(W - pr, yy); g.stroke();
+    g.fillText(yv.toFixed(Math.abs(y1 - y0) < 10 ? 1 : 0), 4, yy + 4);
+  }
+  g.fillText(new Date(x0).toLocaleTimeString().slice(0,5), pl, H - 5);
+  const te = new Date(x1).toLocaleTimeString().slice(0,5); g.fillText(te, W - pr - g.measureText(te).width, H - 5);
+  g.strokeStyle = color; g.lineWidth = 2; g.beginPath();
+  pts.forEach((p, i) => i ? g.lineTo(X(+p[0]), Y(p[1])) : g.moveTo(X(+p[0]), Y(p[1]))); g.stroke();
+  g.fillStyle = color; pts.forEach(p => { g.beginPath(); g.arc(X(+p[0]), Y(p[1]), 2.5, 0, 7); g.fill(); });
+}
+
+/* ------------------------------------------------------------------ */
+/* UI                                                                 */
+/* ------------------------------------------------------------------ */
+function setStatus(t, cls){ $("status").textContent = t; $("dot").className = "dot " + (cls || ""); }
+function setMsg(t, err){ $("msg").textContent = t; $("msg").className = "msg" + (err ? " err" : ""); }
+
+$("cfg").addEventListener("submit", e => {
+  e.preventDefault();
+  try{
+    const keep = { cluster: $("cluster").value, app: $("app").value, dev: $("dev").value, remember: $("remember").checked };
+    if ($("remember").checked) keep.key = $("key").value;
+    localStorage.setItem("soyluna_cfg", JSON.stringify(keep));
+  }catch(_){}
+  clearInterval(timer); frames = []; storageMsg = ""; liveMsg = "";
+  streamEvents();                     // temps réel
+  fetchStorage();                     // historique (si Storage Integration activée)
+  const s = +$("every").value; if (s > 0) timer = setInterval(fetchStorage, s * 1000);
+});
+$("stop").onclick = () => { clearInterval(timer); timer = null; if (streamCtl){ streamCtl.abort(); streamCtl = null; } setStatus("arrêté"); };
+$("loadPaste").onclick = () => { const evs = parseMany($("paste").value); addFrames(evs, false);
+  setMsg(evs.length ? `${evs.length} événement(s) chargé(s).` : "Aucun JSON valide trouvé.", !evs.length); };
+$("file").onchange = async e => { const f = e.target.files[0]; if (!f) return;
+  const evs = parseMany(await f.text()); addFrames(evs, false); setMsg(`${evs.length} événement(s) chargé(s) depuis ${f.name}.`); };
+$("loadDemo").onclick = () => { addFrames(DEMO, false); setMsg("Exemple chargé (trames d'exemple)."); };
+window.addEventListener("resize", render);
+setInterval(() => { if (frames.length) $("lastSeen").textContent = "dernière trame " + ago(frames[frames.length-1].t); }, 5000);
+
+try{
+  const c = JSON.parse(localStorage.getItem("soyluna_cfg") || "null");
+  if (c){ $("cluster").value = c.cluster || $("cluster").value; $("app").value = c.app || "nuitdinfo";
+          $("dev").value = c.dev || "soyluna"; $("remember").checked = !!c.remember; if (c.key) $("key").value = c.key; }
+}catch(_){}
+
+/* Exemple : la trame Mouvement envoyée par la carte + une trame Météo d'exemple */
+const DEMO = [
+  { data: { end_device_ids: { device_id: "soyluna", dev_eui: "70B3D57ED007A4BF", dev_addr: "260B6324" },
+    received_at: "2026-12-04T04:51:49.900Z",
+    uplink_message: { f_port: 15, f_cnt: 16,
+      frm_payload: btoa("Meteo: Temp=19.9C Hum=49.5% Press=1006.8hPa Dist=150.2cm Feu=NON IA=OK"),
+      rx_metadata: [{ gateway_ids: { gateway_id: "usmb-istation-1" }, rssi: -108, snr: 9.5, location: { latitude: 45.6399825837273, longitude: 5.87077349424362 } }],
+      settings: { data_rate: { lora: { bandwidth: 125000, spreading_factor: 9, coding_rate: "4/5" } }, frequency: "867700000" },
+      consumed_airtime: "0.410624s" } } },
+  { data: { end_device_ids: { device_id: "soyluna", dev_eui: "70B3D57ED007A4BF", dev_addr: "260B6324" },
+    received_at: "2026-12-04T04:52:49.988290669Z",
+    uplink_message: { f_port: 15, f_cnt: 17,
+      frm_payload: "TW91dmVtZW50OiBBY2M9MTg0LC0xMzgsOTc1bWcgR3lybz0tMC4zLDAuMiwwLjFkcHMgQWNjMj0tMTQ3LC0xODgsOTY2bWcgRmV1PU5PTiBJQT1QQU5JQw==",
+      rx_metadata: [
+        { gateway_ids: { gateway_id: "klk-7076ff0056071e27" }, rssi: -114.9, snr: -3.75, location: { latitude: 45.642016001654184, longitude: 5.86592415473775 } },
+        { gateway_ids: { gateway_id: "klk-7076ff0056071e5d" }, rssi: -113, snr: 10.8, location: { latitude: 45.643005296519306, longitude: 5.872859093923459 } },
+        { gateway_ids: { gateway_id: "usmb-istation-1" }, rssi: -106, snr: 10.5, location: { latitude: 45.6399825837273, longitude: 5.87077349424362 } } ],
+      settings: { data_rate: { lora: { bandwidth: 125000, spreading_factor: 9, coding_rate: "4/5" } }, frequency: "867100000" },
+      consumed_airtime: "0.553984s", packet_error_rate: 0.055555556 } } }
+];
+</script>
+</body>
+</html>
