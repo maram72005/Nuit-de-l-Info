@@ -83,7 +83,25 @@ Afin de garantir l'autonomie de la base lunaire durant les nuits de 14 jours, no
 * **Impact sur l'autonomie** : compatible avec l'alimentation par panneaux solaires et le stockage sur batterie de la base
 
 ![Coso](coso.webp) 
-![Conso 2](conso2.webp)
+![Conso 2](conso2.webp)  
+
+## Tests et affichage sur l'interface web
+
+Pour valider le fonctionnement de **LunarSafe** en conditions de test, les mesures remontées par le STM32 et transmises via LoRa sont centralisées et affichées sur une **interface web de supervision**.
+
+### Ce qui est affiché en temps réel
+
+* **Paramètres environnementaux et capteurs** : température, pression, luminosité, données gyroscopiques et mesures ultrasons (mouvements / distances dans la base et aux alentours), accompagnées de l'état de disponibilité des capteurs (`*_available`).
+* **Contexte énergétique** : suivi de l'alimentation (panneaux solaires et batterie) pour vérifier que le système reste sobre et autonome.
+* **Diagnostic de l'IA « Soy Luna »** : affichage de l'état prédit (`PAS PANIC` ou `PANIC`) afin d'alerter rapidement en cas d'écart critique ou de défaillance d'un capteur.
+
+### Scénarios de test et validation
+
+* **Fonctionnement nominal (`PAS PANIC`)** : les valeurs restent dans des plages vivables et stables ; l'interface confirme un état normal de la base.
+* **Simulation d'une situation critique (`PANIC`)** : une variation brusque des paramètres ou un seuil critique déclenche une alerte visuelle sur le tableau de bord et la remontée d'information vers la station / relais.
+* **Test de capteur défaillant** : lorsqu'un capteur est simulé comme indisponible, l'indicateur d'état le signale et l'IA continue de produire un diagnostic à partir des données traitées et imputées.
+
+![Interface](interface.png)
 
 
 
