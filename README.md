@@ -27,7 +27,7 @@ LoRa utilise la modulation **CSS** (*Chirp Spread Spectrum*) : le signal varie p
 
 Sur la Lune, l'absence d'atmosphère terrestre supprime l'atténuation liée à la météo ou à la vapeur d'eau, mais le relief (cratères, collines) et la ligne de visée jouent un rôle clé : placer une **gateway** en point haut ou sur une zone dégagée améliore la couverture des capteurs et des sorties extérieures, tout en gardant un matériel léger et sobre pour le système embarqué.
 
- ![Aperçu du projet](Téléchargements/lora.png) 
+
 
  ## Capteurs, mesures, énergie et lien avec l'IA
 
@@ -43,7 +43,17 @@ Pour surveiller la base lunaire et tout ce qui se passe autour, le système croi
 
 Les capteurs remontent leurs valeurs en continu vers le système de contrôle : chaque mesure physique est lue, vérifiée et accompagnée de son état de disponibilité (par exemple si un capteur est actif ou en panne). Plutôt que d'analyser chaque capteur isolément, toutes ces données sont regroupées pour donner une vision globale de l'état de la base et de ses abords.
 
-### Vers l'entraînement de l'IA
+### Vers l'entraînement de l'IA 
+
+Entraînement de l'IA « Soy Luna »
+L'entraînement de Soy Luna (détails d'architecture et d'activation disponibles dans le fichier dédié sur le dépôt) s'appuie sur un historique de plus de 10 ans de données (2035–2041, soit plus de 61 000 relevés découpés en 70 % train / 30 % test). L'objectif est de reproduire sur la Lune un environnement vivable inspiré des repères terrestres, tout en apprenant à juger si les conditions restent sûres (PAS PANIC / PANIC) à partir des capteurs et de leur état.
+
+Lecture des courbes d'entraînement (28 époques)
+Loss (à gauche) : l'erreur descend rapidement dès les premières époques et se maintient autour de très faibles valeurs (~0,002 à 0,007), avec des fluctuations ponctuelles (par exemple autour de l'époque 10 ou 13) liées aux mini-lots et aux cas de pannes/transitions.
+
+Accuracy (à droite) : la précision dépasse rapidement les 99,8 % à 99,9 % aussi bien sur le Train que sur le Test, sans décrochage majeur du jeu de test par rapport à l'entraînement, ce qui montre une bonne généralisation.
+
+Choix à 28 époques : la ligne verte marque le compromis retenu pour arrêter l'entraînement avant de pousser inutilement le nombre d'époques.
 
 Toutes ces mesures — température, pression, luminosité, gyroscope, ultrasons, état des capteurs et contexte énergétique — alimentent ensuite l'**entraînement de l'IA**. Le modèle apprend ainsi à reconnaître les situations normales et à repérer ou anticiper les situations critiques (`PANIC` / `PAS PANIC`), même lorsqu'un capteur tombe en panne, afin de déclencher des alertes et d'aider à la décision avec une consommation minimale.
 
