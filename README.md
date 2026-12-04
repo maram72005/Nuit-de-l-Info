@@ -27,7 +27,7 @@ LoRa utilise la modulation **CSS** (*Chirp Spread Spectrum*) : le signal varie p
 
 Sur la Lune, l'absence d'atmosphère terrestre supprime l'atténuation liée à la météo ou à la vapeur d'eau, mais le relief (cratères, collines) et la ligne de visée jouent un rôle clé : placer une **gateway** en point haut ou sur une zone dégagée améliore la couverture des capteurs et des sorties extérieures, tout en gardant un matériel léger et sobre pour le système embarqué.
 
-![Lora](lora.png.jpg)
+![Lora](lora.png.jpg) 
 
 
 
@@ -44,6 +44,8 @@ Pour surveiller la base lunaire et tout ce qui se passe autour, le système croi
 ### Comment les mesures sont lues et exploitées
 
 Les capteurs remontent leurs valeurs en continu vers le système de contrôle : chaque mesure physique est lue, vérifiée et accompagnée de son état de disponibilité (par exemple si un capteur est actif ou en panne). Plutôt que d'analyser chaque capteur isolément, toutes ces données sont regroupées pour donner une vision globale de l'état de la base et de ses abords.
+
+![Lora](Capture d'écran 2026-12-03 205900) 
 
 ### Vers l'entraînement de l'IA 
 
