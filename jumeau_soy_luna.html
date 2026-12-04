@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soy Luna — Jumeau numérique LunarSafe</title>
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#131a2a; --line:#243049; --txt:#e6ebf5; --mut:#8a96b0;
+    --ok:#3ecf8e; --warn:#f5b942; --bad:#ff4d5e; --acc:#7aa7ff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);transition:background .4s}
+  body.panic{background:#1d0a0f}
+  header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--line)}
+  h1{margin:0;font-size:22px;letter-spacing:.5px}
+  h1 small{display:block;font-size:12px;color:var(--mut);font-weight:400;margin-top:2px}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  button,select{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px;cursor:pointer}
+  button:hover{border-color:var(--acc)}
+  button.danger{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:700}
+  button.danger:hover{filter:brightness(1.1)}
+  main{display:grid;grid-template-columns:340px 1fr;gap:16px;padding:16px 24px}
+  @media(max-width:950px){main{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .card h2{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--mut);font-weight:600}
+  #status{display:flex;flex-direction:column;align-items:center;gap:6px}
+  #gauge{width:240px;height:150px}
+  #state{font-size:26px;font-weight:800;letter-spacing:2px;padding:4px 16px;border-radius:8px}
+  .st-ok{color:var(--ok)} .st-warn{color:var(--warn)} .st-bad{color:#fff;background:var(--bad);animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.55}}
+  .clock{font-variant-numeric:tabular-nums;color:var(--mut);font-size:13px;text-align:center}
+  .phase{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:4px;font-size:13px}
+  #moon{width:26px;height:26px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+  .sensor{background:#0f1523;border:1px solid var(--line);border-radius:10px;padding:10px 12px;position:relative;transition:border-color .3s, box-shadow .3s}
+  .sensor.alert{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad),0 0 18px rgba(255,77,94,.35)}
+  .sensor.off{opacity:.55}
+  .sensor .lbl{font-size:12px;color:var(--mut);display:flex;justify-content:space-between}
+  .sensor .val{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;margin:2px 0}
+  .sensor .val span{font-size:12px;color:var(--mut);font-weight:400;margin-left:3px}
+  .sensor canvas{width:100%;height:46px;display:block}
+  .sensor .th{font-size:11px;color:var(--mut)}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--ok);margin-left:6px}
+  .off .dot{background:var(--mut)}
+  .alert .dot{background:var(--bad)}
+  #big{width:100%;height:220px;display:block}
+  #banner{display:none;margin:0 24px;padding:12px 16px;border-radius:10px;background:var(--bad);color:#fff;font-weight:700;align-items:center;gap:12px}
+  #banner.show{display:flex}
+  #banner button{margin-left:auto;background:#fff;color:var(--bad);border:none;font-weight:700}
+  #log{height:220px;overflow:auto;font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.55}
+  #log div{border-bottom:1px dashed #1f2840;padding:2px 0}
+  .l-bad{color:var(--bad)} .l-warn{color:var(--warn)} .l-ok{color:var(--ok)} .l-act{color:var(--acc)}
+  .actions{display:grid;gap:6px;font-size:13px}
+  .act{display:flex;justify-content:space-between;padding:6px 8px;border-radius:6px;background:#0f1523;border:1px solid var(--line)}
+  .act b{font-weight:600} .act .on{color:var(--bad);font-weight:700} .act .idle{color:var(--mut)}
+  .id p{margin:6px 0;font-size:13px;line-height:1.45;color:#c9d2e6}
+  .id b{color:var(--txt)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:1200px){.two{grid-template-columns:1fr}}
+  .side{display:flex;flex-direction:column;gap:16px}
+  .col{display:flex;flex-direction:column;gap:16px}
+  .legend{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-bottom:6px}
+  .legend i{display:inline-block;width:12px;height:3px;margin-right:5px;vertical-align:middle}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌙 Soy Luna — Boîtier LunarSafe <small>Jumeau numérique · Module habitable « Artemis-H3 » · Mer de la Tranquillité</small></h1>
+  <div class="controls">
+    <label style="font-size:13px;color:var(--mut)">Vitesse
+      <select id="speed">
+        <option value="1">×1 (1 s = 10 min lunaires)</option>
+        <option value="6" selected>×6 (1 s = 1 h)</option>
+        <option value="36">×36 (1 s = 6 h)</option>
+      </select>
+    </label>
+    <button id="pause">⏸ Pause</button>
+    <select id="scenario" title="Type d'incident">
+      <option value="breach">Micrométéorite : fuite de pression</option>
+      <option value="quake">Séisme lunaire (moonquake)</option>
+      <option value="heater">Panne du chauffage</option>
+      <option value="sensor">Capteur hors-ligne</option>
+    </select>
+    <button class="danger" id="simulate">⚠ Simuler un dépassement</button>
+  </div>
+</header>
+
+<div id="banner"><span id="bannerTxt">ALERTE</span><button id="ack">Acquitter</button></div>
+
+<main>
+  <div class="side">
+    <div class="card" id="status">
+      <h2 style="align-self:flex-start">Indice de survie (IA embarquée)</h2>
+      <canvas id="gauge" width="480" height="300"></canvas>
+      <div id="state" class="st-ok">PAS PANIC</div>
+      <div class="clock" id="clock">—</div>
+      <div class="phase"><canvas id="moon" width="52" height="52"></canvas><span id="phaseTxt">—</span></div>
+    </div>
+
+    <div class="card">
+      <h2>Actions automatiques</h2>
+      <div class="actions">
+        <div class="act"><b>🚪 Sas d'isolation du module</b><span id="a-sas" class="idle">ouvert</span></div>
+        <div class="act"><b>💨 Réserve O₂ / N₂ de repressurisation</b><span id="a-o2" class="idle">veille</span></div>
+        <div class="act"><b>🔥 Chauffage de secours</b><span id="a-heat" class="idle">veille</span></div>
+        <div class="act"><b>🧑‍🚀 Consigne équipage</b><span id="a-crew" class="idle">RAS</span></div>
+        <div class="act"><b>📡 Alerte Terre (latence 1,3 s)</b><span id="a-earth" class="idle">—</span></div>
+      </div>
+    </div>
+
+    <div class="card id">
+      <h2>Fiche d'identité de l'objet</h2>
+      <p><b>Nom :</b> Soy Luna — boîtier LunarSafe (STM32 + IA TinyML).</p>
+      <p><b>Installation :</b> fixé sur la cloison interne de chaque module habitable d'une base lunaire, une sonde traversant la coque vers l'extérieur.</p>
+      <p><b>Ce qu'il mesure :</b> 9 capteurs : températures intérieure et extérieure, luminosité solaire, pression cabine, distance ultrason à la paroi (déformation de la coque) et sa variation, gyroscope 3 axes (séismes, impacts).</p>
+      <p><b>Pourquoi :</b> sur la Lune, il y a une nuit de 14 jours à −173 °C, le vide, des micrométéorites et des séismes. Une fuite ou une panne de chauffage tue en quelques minutes. L'IA embarquée (MLP 18→32→16→1, entraîné sur 61 361 relevés) calcule en continu un <b>indice de survie</b> et déclenche <b>PANIC</b> sous 95 %, même sans liaison avec la Terre.</p>
+      <p><b>Autonomie :</b> chaque capteur a un drapeau « disponible » : une panne de capteur est détectée et signalée, sans fausse alerte.</p>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="card">
+      <h2>Indice de survie & pression cabine (dernières 72 h simulées)</h2>
+      <div class="legend"><span><i style="background:var(--ok)"></i>Indice de survie (%)</span><span><i style="background:var(--acc)"></i>Pression cabine (kPa)</span><span><i style="background:var(--bad)"></i>Seuil PANIC 95 %</span></div>
+      <canvas id="big" width="1200" height="440"></canvas>
+    </div>
+
+    <div class="card">
+      <h2>Capteurs en direct</h2>
+      <div class="grid" id="sensors"></div>
+    </div>
+
+    <div class="two">
+      <div class="card">
+        <h2>Journal des événements</h2>
+        <div id="log"></div>
+      </div>
+      <div class="card">
+        <h2>Trame envoyée (JSON, MQTT topic lunarsafe/artemis-h3)</h2>
+        <pre id="frame" style="margin:0;font-size:11.5px;height:220px;overflow:auto;color:#b9c6e4"></pre>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+/* ================================================================
+   SOY LUNA — Jumeau numérique du boîtier LunarSafe
+   Simulation physique simplifiée : cycle jour/nuit lunaire (29,53 j),
+   inertie thermique, bruit gaussien, régulation, incidents.
+   ================================================================ */
+const TICK_MS = 1000;           // une mesure par seconde réelle
+const MIN_PER_STEP = 10;        // à vitesse ×1, 1 mesure = 10 min simulées
+const LUNAR_DAY_H = 708.7;      // jour synodique lunaire en heures
+const PANIC_THRESHOLD = 95;
+
+const gauss = () => { let u=0,v=0; while(!u)u=Math.random(); while(!v)v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
+const clamp = (x,a,b)=>Math.max(a,Math.min(b,x));
+
+// --- Définition des capteurs (nom, unité, seuils, format) ---
+const SENSORS = [
+  {k:'tin',  name:'Température intérieure', unit:'°C',  lo:18,  hi:28,  dec:1},
+  {k:'tout', name:'Température extérieure', unit:'°C',  lo:null,hi:null,dec:0},
+  {k:'lux',  name:'Luminosité solaire',     unit:'lux', lo:null,hi:null,dec:0},
+  {k:'p',    name:'Pression cabine',        unit:'kPa', lo:60,  hi:null,dec:2},
+  {k:'dist', name:'Distance paroi (ultrason)', unit:'cm', lo:148.5,hi:151.5,dec:2},
+  {k:'vdist',name:'Variation distance',     unit:'cm/h',lo:-1.5,hi:1.5, dec:2},
+  {k:'gx',   name:'Gyroscope X',            unit:'°/s', lo:-2,  hi:2,   dec:2},
+  {k:'gy',   name:'Gyroscope Y',            unit:'°/s', lo:-2,  hi:2,   dec:2},
+  {k:'gz',   name:'Gyroscope Z',            unit:'°/s', lo:-2,  hi:2,   dec:2},
+];
+
+// --- État physique interne ---
+const S = {
+  tHours: 24*3.2,           // heure simulée depuis le lever du Soleil local
+  tin: 22.3, tout: -40, lux: 0, p: 63.4, dist: 150.0, vdist: 0,
+  gx:0, gy:0, gz:0,
+  heaterOK: true, heaterBoost: false,
+  leakRate: 0,              // kPa/h perdus
+  sasClosed: false, o2Valve: false,
+  quakeEnergy: 0,
+  offline: {},              // capteurs hors ligne
+  survival: 99.4,
+  hist: [],                 // {t, survival, p}
+  prevDist: 150.0,
+  wasPanic: false, acked: false,
+  paused: false,
+};
+
+const startDate = new Date(Date.UTC(2037,2,14,6,0,0));
+
+// --- Génération d'un pas de simulation (dtH = heures simulées) ---
+function step(dtH){
+  S.tHours += dtH;
+  const phase = (S.tHours % LUNAR_DAY_H) / LUNAR_DAY_H;   // 0 = lever du Soleil
+  const sunElev = Math.sin(2*Math.PI*phase);              // >0 jour, <0 nuit
+  const day = sunElev > 0;
+
+  // Luminosité : ~ 130 000 lux au zénith, 0 la nuit, petit bruit capteur
+  const luxTarget = day ? 128000*Math.pow(sunElev,0.8) : 0;
+  S.lux = Math.max(0, luxTarget + (day ? gauss()*900 : Math.abs(gauss())*2));
+
+  // Température extérieure : régolithe, +120 °C jour / -173 °C nuit, inertie
+  const toutTarget = day ? -20 + 140*Math.pow(sunElev,0.5) : -173 + 25*Math.exp(-(phase-0.5)*20);
+  S.tout += (toutTarget - S.tout) * (1 - Math.exp(-dtH/6)) + gauss()*0.8;
+
+  // Température intérieure : régulée à 22 °C ; fuite thermique vers l'extérieur
+  const loss = (S.tin - S.tout) * 0.004;            // °C/h perdus vers l'extérieur
+  let heat = 0;
+  if (S.heaterOK) heat = (22 - S.tin) * 0.35 + loss; // le thermostat compense
+  if (S.heaterBoost) heat += 1.4;
+  const radiators = S.heaterOK ? 0 : 0.9;           // radiateurs thermiques non compensés
+  const leakCooling = S.leakRate * 0.6;              // la détente de l'air refroidit
+  S.tin += (heat - loss - radiators - leakCooling) * dtH + gauss()*0.04;
+  if (S.heaterBoost && S.tin > 22.5 && S.heaterOK) S.heaterBoost = false;
+
+  // Pression cabine : 63,4 kPa nominal (atmosphère enrichie O₂), fuite + régulation
+  let pRegul = (63.4 - S.p) * 0.08;                  // régulateur lent
+  if (S.o2Valve) pRegul += 1.6;                      // réserve de secours ouverte
+  const effLeak = S.sasClosed ? S.leakRate*0.08 : S.leakRate;
+  S.p += (pRegul - effLeak) * dtH + gauss()*0.03;
+  S.p = clamp(S.p, 0, 70);
+  if (S.o2Valve && S.p > 63.0){ S.o2Valve = false; log('Repressurisation terminée, vanne O₂ refermée.','l-ok'); setAct('a-o2','veille','idle'); }
+  // le colmatage automatique réduit la fuite progressivement une fois le sas fermé
+  if (S.sasClosed && S.leakRate>0){ S.leakRate = Math.max(0, S.leakRate - 0.5*dtH); }
+
+  // Distance ultrason à la paroi : dilatation thermique de la coque (cycle) + dérive séisme
+  const thermal = 0.35*Math.tanh(S.tout/90);
+  const pressureBulge = (S.p - 63.4)*0.05;
+  const distTarget = 150 + thermal + pressureBulge;
+  S.dist += (distTarget - S.dist)*(1-Math.exp(-dtH/3)) + gauss()*0.03 + S.quakeEnergy*gauss()*0.15;
+  S.vdist = (S.dist - S.prevDist)/dtH;
+  S.prevDist = S.dist;
+
+  // Gyroscope : bruit de fond + séisme amorti (oscillation décroissante)
+  const qe = S.quakeEnergy;
+  const tt = S.tHours*7;
+  S.gx = gauss()*0.08 + qe*3.2*Math.sin(tt*1.3);
+  S.gy = gauss()*0.08 + qe*2.6*Math.cos(tt*1.7);
+  S.gz = 0.05 + gauss()*0.06 + qe*1.4*Math.sin(tt*2.1);
+  S.quakeEnergy *= Math.exp(-dtH/0.9);
+  if (S.quakeEnergy < 0.01) S.quakeEnergy = 0;
+
+  // petits événements naturels rares : micro-séisme léger (sans alerte)
+  if (Math.random() < 0.004*dtH*6) S.quakeEnergy = Math.max(S.quakeEnergy, 0.25 + Math.random()*0.2);
+
+  computeSurvival();
+}
+
+// --- Indice de survie : reproduit la logique apprise par le MLP Soy Luna ---
+function computeSurvival(){
+  let s = 100;
+  const v = readings();
+  if (v.p != null) s -= Math.max(0, 62 - v.p) * 2.4;                 // pression
+  if (v.tin != null) s -= Math.max(0, 19.5 - v.tin)*2.5 + Math.max(0, v.tin-26)*2.5;
+  if (v.gx != null){ const g = Math.hypot(v.gx, v.gy??0, v.gz??0); s -= Math.max(0, g-1.2)*1.6; }
+  if (v.vdist != null) s -= Math.max(0, Math.abs(v.vdist)-1.0)*2.5;
+  s -= Object.keys(S.offline).length * 1.2;                           // perte d'observabilité
+  s += gauss()*0.15;
+  // lissage (le capteur sort 1 valeur filtrée)
+  S.survival += (clamp(s,0,100) - S.survival)*0.6;
+}
+
+function readings(){
+  const r = {};
+  for (const sd of SENSORS) r[sd.k] = S.offline[sd.k] ? null : S[sd.k];
+  return r;
+}
+
+// --- Réactions automatiques ---
+function evaluate(){
+  const v = readings();
+  const alerts = [];
+  for (const sd of SENSORS){
+    const x = v[sd.k];
+    if (x == null) continue;
+    if ((sd.lo!=null && x < sd.lo) || (sd.hi!=null && x > sd.hi)) alerts.push(sd);
+  }
+  const panic = S.survival < PANIC_THRESHOLD;
+
+  // Actions sur dépassement
+  if (v.p != null && v.p < 60 && !S.sasClosed){
+    S.sasClosed = true; setAct('a-sas','FERMÉ','on');
+    log('Pression < 60 kPa → fermeture automatique du sas d\'isolation.','l-act');
+  }
+  if (v.p != null && v.p < 58 && !S.o2Valve){
+    S.o2Valve = true; setAct('a-o2','OUVERTE','on');
+    log('Pression < 58 kPa → ouverture de la réserve de repressurisation.','l-act');
+  }
+  if (v.tin != null && v.tin < 17 && !S.heaterBoost){
+    S.heaterBoost = true; setAct('a-heat','ACTIF','on');
+    log('Température < 17 °C → chauffage de secours activé (batterie RTG).','l-act');
+  }
+  if (!S.heaterBoost && document.getElementById('a-heat').textContent==='ACTIF' && v.tin>20){ setAct('a-heat','veille','idle'); }
+
+  // Réouverture du sas quand tout est revenu à la normale
+  if (S.sasClosed && S.leakRate===0 && v.p!=null && v.p>62.5){
+    S.sasClosed=false; setAct('a-sas','ouvert','idle'); log('Fuite colmatée, pression stable → réouverture du sas.','l-ok');
+  }
+
+  // Panne chauffage : réparation auto au bout d'un moment (redondance)
+  if (!S.heaterOK && S._heaterRepairAt && S.tHours > S._heaterRepairAt){
+    S.heaterOK = true; S._heaterRepairAt=null; log('Chauffage principal redémarré sur le circuit redondant B.','l-ok');
+  }
+  // Capteur hors ligne : retour après redémarrage
+  for (const k in S.offline){ if (S.tHours > S.offline[k]){ delete S.offline[k]; log(`Capteur « ${nameOf(k)} » de nouveau en ligne.`,'l-ok'); } }
+
+  // Changement d'état global
+  if (panic && !S.wasPanic){
+    S.acked = false;
+    log(`PANIC — indice de survie ${S.survival.toFixed(1)} % (< ${PANIC_THRESHOLD} %).`,'l-bad');
+    setAct('a-crew','Combinaisons + module refuge','on');
+    setAct('a-earth','ENVOYÉE','on');
+    beep();
+  }
+  if (!panic && S.wasPanic){
+    log(`Retour PAS PANIC — indice ${S.survival.toFixed(1)} %.`,'l-ok');
+    setAct('a-crew','RAS','idle'); setAct('a-earth','—','idle');
+  }
+  S.wasPanic = panic;
+
+  render(v, alerts, panic);
+}
+
+// --- Incidents déclenchables ---
+function trigger(kind){
+  switch(kind){
+    case 'breach':
+      S.leakRate = 9 + Math.random()*3;
+      S.quakeEnergy = Math.max(S.quakeEnergy, 0.7);
+      log('Impact de micrométéorite détecté sur la coque — fuite d\'air en cours !','l-bad'); break;
+    case 'quake':
+      S.quakeEnergy = 2.4;
+      log('Séisme lunaire superficiel : vibrations fortes de la structure !','l-bad'); break;
+    case 'heater':
+      S.heaterOK = false; S._heaterRepairAt = S.tHours + 14; S.tin -= 1.5;
+      if (S.tout > -100) S.tout = -150;   // scénario : en pleine nuit lunaire
+      log('Panne du chauffage principal pendant la nuit lunaire !','l-bad'); break;
+    case 'sensor': {
+      const k = ['p','tin','gx','dist'][Math.floor(Math.random()*4)];
+      S.offline[k] = S.tHours + 6;
+      log(`Capteur « ${nameOf(k)} » hors ligne (drapeau _available = 0).`,'l-warn'); break;
+    }
+  }
+  // réaction immédiate : on force un pas rapide pour que l'effet soit visible tout de suite
+  // Réaction immédiate : le jumeau rejoue en accéléré jusqu'au franchissement du seuil (12 h max)
+  let n=0; do { step(0.25); S.hist.push({t:S.tHours, s:S.survival, p:S.p}); n++; } while (S.survival >= PANIC_THRESHOLD && n < 48 && kind!=='sensor');
+  if (kind!=='sensor') log(`Rejeu accéléré de ${(n*0.25).toFixed(2)} h simulées → seuil franchi.`,'l-warn');
+  evaluate();
+  S.hist.push({t:S.tHours, s:S.survival, p:S.p});
+}
+
+// ================= AFFICHAGE =================
+const sensorsEl = document.getElementById('sensors');
+const spark = {};
+for (const sd of SENSORS){
+  const d = document.createElement('div'); d.className='sensor'; d.id='s-'+sd.k;
+  const th = [sd.lo!=null?`min ${sd.lo}`:null, sd.hi!=null?`max ${sd.hi}`:null].filter(Boolean).join(' · ') || 'information';
+  d.innerHTML = `<div class="lbl">${sd.name}<span class="dot"></span></div><div class="val">—<span>${sd.unit}</span></div><canvas width="400" height="92"></canvas><div class="th">Seuils : ${th}</div>`;
+  sensorsEl.appendChild(d);
+  spark[sd.k] = [];
+}
+const nameOf = k => SENSORS.find(s=>s.k===k).name;
+
+function render(v, alerts, panic){
+  // capteurs
+  for (const sd of SENSORS){
+    const el = document.getElementById('s-'+sd.k);
+    const x = v[sd.k];
+    const arr = spark[sd.k]; arr.push(x); if (arr.length>120) arr.shift();
+    el.classList.toggle('off', x==null);
+    el.classList.toggle('alert', alerts.includes(sd));
+    el.querySelector('.val').innerHTML = (x==null? 'HORS LIGNE' : x.toLocaleString('fr-FR',{minimumFractionDigits:sd.dec,maximumFractionDigits:sd.dec})) + `<span>${x==null?'':sd.unit}</span>`;
+    drawSpark(el.querySelector('canvas'), arr, sd, alerts.includes(sd));
+  }
+  // état global
+  const st = document.getElementById('state');
+  const warn = !panic && (alerts.length || Object.keys(S.offline).length);
+  st.textContent = panic ? 'PANIC' : (warn ? 'VIGILANCE' : 'PAS PANIC');
+  st.className = panic ? 'st-bad' : (warn ? 'st-warn' : 'st-ok');
+  document.body.classList.toggle('panic', panic);
+  const b = document.getElementById('banner');
+  if (panic && !S.acked){
+    b.classList.add('show');
+    const why = alerts.map(a=>a.name).join(', ') || 'combinaison de facteurs';
+    document.getElementById('bannerTxt').textContent = `🚨 PANIC — indice de survie ${S.survival.toFixed(1)} % · cause : ${why}. Équipage : enfiler les combinaisons et rejoindre le module refuge.`;
+  } else if (!panic){ b.classList.remove('show'); }
+
+  drawGauge(S.survival);
+  drawBig();
+  drawMoon();
+
+  const d = new Date(startDate.getTime() + S.tHours*3600e3);
+  const phase = (S.tHours % LUNAR_DAY_H)/LUNAR_DAY_H;
+  const dayLeft = phase<0.5 ? (0.5-phase)*LUNAR_DAY_H : (1-phase)*LUNAR_DAY_H;
+  document.getElementById('clock').textContent = d.toISOString().replace('T',' ').slice(0,16)+' UTC (simulé)';
+  document.getElementById('phaseTxt').textContent = phase<0.5 ? `Jour lunaire · coucher du Soleil dans ${(dayLeft/24).toFixed(1)} j` : `Nuit lunaire · lever du Soleil dans ${(dayLeft/24).toFixed(1)} j`;
+
+  // trame JSON
+  const frame = {device:'soy-luna-artemis-h3', ts:d.toISOString(), survival_index_pct:+S.survival.toFixed(2), etat: panic?'PANIC':'PAS PANIC'};
+  const cols = {tin:'temperature_interieure_C',tout:'temperature_exterieure_C',lux:'luminosite_lux',p:'pression_cabine_kPa',dist:'distance_ultrason_cm',vdist:'variation_distance_cm_h',gx:'gyroscope_X_deg_s',gy:'gyroscope_Y_deg_s',gz:'gyroscope_Z_deg_s'};
+  for (const k in cols){ frame[cols[k]] = v[k]==null?null:+v[k].toFixed(3); }
+  for (const k in cols){ frame[cols[k]+'_available'] = v[k]==null?0:1; }
+  document.getElementById('frame').textContent = JSON.stringify(frame,null,2);
+}
+
+function drawSpark(c, arr, sd, alert){
+  const g = c.getContext('2d'); const W=c.width,H=c.height; g.clearRect(0,0,W,H);
+  const vals = arr.filter(x=>x!=null); if (vals.length<2) return;
+  let mn=Math.min(...vals), mx=Math.max(...vals);
+  if (sd.lo!=null) mn=Math.min(mn,sd.lo); if (sd.hi!=null) mx=Math.max(mx,sd.hi);
+  if (mx-mn<1e-6){mx+=1;mn-=1;} const pad=(mx-mn)*0.1; mn-=pad; mx+=pad;
+  const y = x=>H-(x-mn)/(mx-mn)*H;
+  g.strokeStyle='rgba(255,77,94,.45)'; g.setLineDash([6,6]); g.lineWidth=2;
+  for (const t of [sd.lo,sd.hi]) if (t!=null){ g.beginPath(); g.moveTo(0,y(t)); g.lineTo(W,y(t)); g.stroke(); }
+  g.setLineDash([]);
+  g.strokeStyle = alert ? '#ff4d5e' : '#7aa7ff'; g.lineWidth=3; g.beginPath();
+  let started=false;
+  arr.forEach((x,i)=>{ const px=i/(119)*W; if(x==null){started=false;return;} if(!started){g.moveTo(px,y(x));started=true;} else g.lineTo(px,y(x)); });
+  g.stroke();
+}
+
+function drawGauge(val){
+  const c=document.getElementById('gauge'), g=c.getContext('2d'); const W=c.width,H=c.height;
+  g.clearRect(0,0,W,H);
+  const cx=W/2, cy=H-30, r=200;
+  const min=80, ang = v=>Math.PI + (clamp(v,min,100)-min)/(100-min)*Math.PI;
+  const seg=(a,b,col)=>{g.beginPath();g.arc(cx,cy,r,ang(a),ang(b));g.strokeStyle=col;g.lineWidth=30;g.stroke();};
+  seg(80,95,'#5a1d28'); seg(95,98,'#5a4a1d'); seg(98,100,'#1d4a37');
+  const col = val<95?'#ff4d5e':val<98?'#f5b942':'#3ecf8e';
+  g.beginPath(); g.arc(cx,cy,r,Math.PI,ang(val)); g.strokeStyle=col; g.lineWidth=30; g.stroke();
+  // repère du seuil
+  const a=ang(95); g.strokeStyle='#fff'; g.lineWidth=4; g.beginPath(); g.moveTo(cx+(r-24)*Math.cos(a),cy+(r-24)*Math.sin(a)); g.lineTo(cx+(r+24)*Math.cos(a),cy+(r+24)*Math.sin(a)); g.stroke();
+  g.fillStyle='#e6ebf5'; g.font='bold 64px system-ui'; g.textAlign='center'; g.fillText(val.toFixed(1)+' %',cx,cy-30);
+  g.fillStyle='#8a96b0'; g.font='22px system-ui'; g.fillText('seuil PANIC 95 %',cx,cy+4);
+  g.textAlign='left'; g.fillText('80',cx-r-15,cy+26); g.textAlign='right'; g.fillText('100',cx+r+20,cy+26);
+}
+
+function drawBig(){
+  const c=document.getElementById('big'), g=c.getContext('2d'); const W=c.width,H=c.height;
+  g.clearRect(0,0,W,H);
+  const L=60,R=60,T=16,B=36, w=W-L-R, h=H-T-B;
+  const now=S.tHours, span=72;
+  const pts=S.hist.filter(p=>p.t>=now-span);
+  const x=t=>L+(t-(now-span))/span*w;
+  const ys=v=>T+h-(clamp(v,80,100)-80)/20*h;
+  const yp=v=>T+h-(clamp(v,40,70)-40)/30*h;
+  g.strokeStyle='#243049'; g.lineWidth=1; g.font='20px system-ui'; g.fillStyle='#8a96b0';
+  for(let v=80;v<=100;v+=5){ g.beginPath(); g.moveTo(L,ys(v)); g.lineTo(W-R,ys(v)); g.stroke(); g.textAlign='right'; g.fillText(v+'%',L-8,ys(v)+6); }
+  g.textAlign='left'; for(let v=40;v<=70;v+=10){ g.fillText(v,W-R+8,yp(v)+6); }
+  g.textAlign='center'; for(let k=0;k<=72;k+=12){ g.fillText(k===72?'maintenant':`−${72-k} h`, x(now-span+k), H-8); }
+  // seuil
+  g.strokeStyle='#ff4d5e'; g.setLineDash([10,8]); g.lineWidth=2; g.beginPath(); g.moveTo(L,ys(95)); g.lineTo(W-R,ys(95)); g.stroke(); g.setLineDash([]);
+  // zones panic
+  g.fillStyle='rgba(255,77,94,.12)';
+  pts.forEach((p,i)=>{ if(p.s<95 && i>0){ g.fillRect(x(pts[i-1].t),T,x(p.t)-x(pts[i-1].t)+1,h); } });
+  const line=(f,col,yf)=>{ g.strokeStyle=col; g.lineWidth=3; g.beginPath(); pts.forEach((p,i)=>{ const X=x(p.t),Y=yf(f(p)); i?g.lineTo(X,Y):g.moveTo(X,Y); }); g.stroke(); };
+  line(p=>p.p,'#7aa7ff',yp);
+  line(p=>p.s,'#3ecf8e',ys);
+}
+
+function drawMoon(){
+  const c=document.getElementById('moon'), g=c.getContext('2d'); const r=24;
+  g.clearRect(0,0,52,52);
+  const phase=(S.tHours%LUNAR_DAY_H)/LUNAR_DAY_H;
+  g.fillStyle='#2a3350'; g.beginPath(); g.arc(26,26,r,0,2*Math.PI); g.fill();
+  // représentation : part éclairée du site (jour = clair)
+  const day=Math.sin(2*Math.PI*phase);
+  g.fillStyle= day>0 ? `rgba(255,224,130,${0.35+0.65*day})` : '#2a3350';
+  g.beginPath(); g.arc(26,26,r*(day>0?1:0.0001),0,2*Math.PI); g.fill();
+  g.fillStyle='#fff'; g.font='20px system-ui'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(day>0?'☀':'☾',26,27);
+}
+
+// ================= UTILITAIRES UI =================
+function log(msg, cls=''){
+  const d = new Date(startDate.getTime()+S.tHours*3600e3).toISOString().slice(5,16).replace('T',' ');
+  const el=document.getElementById('log'); const row=document.createElement('div'); row.className=cls; row.textContent=`[${d}] ${msg}`;
+  el.prepend(row); while(el.children.length>150) el.lastChild.remove();
+}
+function setAct(id, txt, cls){ const e=document.getElementById(id); e.textContent=txt; e.className=cls; }
+let audio;
+function beep(){
+  try{ audio = audio || new (window.AudioContext||window.webkitAudioContext)();
+    [0,0.35,0.7].forEach(t=>{ const o=audio.createOscillator(), gn=audio.createGain(); o.type='square'; o.frequency.value=880; gn.gain.value=0.06; o.connect(gn).connect(audio.destination); o.start(audio.currentTime+t); o.stop(audio.currentTime+t+0.18); });
+  }catch(e){}
+}
+
+// ================= BOUCLE =================
+// pré-remplissage : 72 h d'historique pour que les courbes soient lisibles dès l'ouverture
+for (let i=0;i<72*6;i++){ step(1/6); S.hist.push({t:S.tHours,s:S.survival,p:S.p}); }
+log('Boîtier Soy Luna démarré · 9 capteurs en ligne · modèle MLP chargé.','l-ok');
+
+function loop(){
+  if (!S.paused){
+    const speed = +document.getElementById('speed').value;
+    const dtH = MIN_PER_STEP*speed/60;
+    const sub = Math.max(1, Math.round(dtH*6));        // sous-pas de 10 min max pour la stabilité
+    for (let i=0;i<sub;i++) step(dtH/sub);
+    S.hist.push({t:S.tHours,s:S.survival,p:S.p});
+    if (S.hist.length>3000) S.hist.splice(0,S.hist.length-3000);
+    evaluate();
+  }
+}
+setInterval(loop, TICK_MS);
+evaluate();
+
+document.getElementById('simulate').onclick = ()=> trigger(document.getElementById('scenario').value);
+document.getElementById('pause').onclick = e => { S.paused=!S.paused; e.target.textContent = S.paused?'▶ Reprendre':'⏸ Pause'; };
+document.getElementById('ack').onclick = ()=> { S.acked=true; document.getElementById('banner').classList.remove('show'); log('Alerte acquittée par l\'équipage.','l-warn'); };
+</script>
+</body>
+</html>
