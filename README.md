@@ -69,7 +69,10 @@ Toutes ces mesures — température, pression, luminosité, gyroscope, ultrasons
 ## Notre Prototype de Base Lunaire LUNARSAFE
 
 Voici notre prototype de test fonctionnel, assemblé pour valider l'acquisition, le traitement de l'IA (Edge-AI) et la communication en situation extrême :
+
 [Voir la vidéo courte (YouTube Short)](https://youtube.com/shorts/kEUurthWgAE?feature=share)
+
+
 ![Prototype](photo%20proto.jpg)  
 ![STM32](stm32.webp)
 
