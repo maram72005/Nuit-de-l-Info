@@ -64,6 +64,12 @@ Choix à 28 époques : la ligne verte marque le compromis retenu pour arrêter l
 
 Toutes ces mesures — température, pression, luminosité, gyroscope, ultrasons, état des capteurs et contexte énergétique — alimentent ensuite l'**entraînement de l'IA**. Le modèle apprend ainsi à reconnaître les situations normales et à repérer ou anticiper les situations critiques (`PANIC` / `PAS PANIC`), même lorsqu'un capteur tombe en panne, afin de déclencher des alertes et d'aider à la décision avec une consommation minimale. 
 
-![Capture d'écran](Capture%20d'%C3%A9cran%202026-12-04%20044109.png)
+![Capture d'écran](Capture%20d'%C3%A9cran%202026-12-04%20044109.png)  
+
+## Notre Prototype de Base Lunaire LUNARSAFE
+
+Voici notre prototype de test fonctionnel, assemblé pour valider l'acquisition, le traitement de l'IA (Edge-AI) et la communication en situation extrême :
+
+![Image générée](Gemini_Generated_Image_ukn29pukn29pukn2.png) 
 
 
